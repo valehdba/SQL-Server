@@ -1,0 +1,40 @@
+
+=== PROBLEM: long report on sql2, then DDL on the primary ===
+
+sql1> ALTER TABLE SalesDB.dbo.orders ADD note nvarchar(100) NULL
+
+sql1> INSERT INTO SalesDB.dbo.orders (customer, amount) SELECT TOP 2000 N'after-ddl', 1 FROM sys.all_objects
+
+=== DIAGNOSE ===
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|0|320
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|0|0
+
+sql2> SELECT session_id, command, wait_type, wait_time AS wait_ms, blocking_session_id FROM sys.dm_exec_requests WHERE command IN ('DB STARTUP', 'PARALLEL REDO TASK', 'PARALLEL REDO HELP') AND blocking_session_id <> 0
+session_id|command|wait_type|wait_ms|blocking_session_id
+----------|-------|---------|-------|-------------------
+10|DB STARTUP|LCK_M_SCH_M|10479|65
+
+sql2> SELECT r.session_id, r.command, r.total_elapsed_time / 1000 AS seconds, LEFT(t.text, 80) AS query FROM sys.dm_exec_requests r CROSS APPLY sys.dm_exec_sql_text(r.sql_handle) t WHERE r.session_id IN (SELECT blocking_session_id FROM sys.dm_exec_requests WHERE blocking_session_id <> 0)
+session_id|command|seconds|query
+----------|-------|-------|-----
+65|SELECT|19|SET NOCOUNT ON; SELECT COUNT_BIG(CASE WHEN CHECKSUM(o.order_id, a.name, b.name)
+
+=== FIX: kill the blocking report ===
+
+sql2> KILL 65
+
+=== VERIFY ===
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|0|0
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|0|0
+
+sql1> ALTER TABLE SalesDB.dbo.orders DROP COLUMN note

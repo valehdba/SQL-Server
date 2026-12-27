@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# T07: data file cannot grow (1105).
+source "$(dirname "$0")/lib.sh"
+run sql1 "IF DB_ID('FullDemo') IS NOT NULL DROP DATABASE FullDemo; CREATE DATABASE FullDemo"
+run sql1 "ALTER DATABASE FullDemo MODIFY FILE (NAME = FullDemo, FILEGROWTH = 8MB); ALTER DATABASE FullDemo MODIFY FILE (NAME = FullDemo, MAXSIZE = 24MB)"
+run sql1 "CREATE TABLE FullDemo.dbo.t (id int IDENTITY, pad char(8000) NOT NULL DEFAULT 'x')"
+step "PROBLEM"
+run sql1 "SET XACT_ABORT ON; DECLARE @i int = 0; WHILE @i < 100 BEGIN INSERT INTO FullDemo.dbo.t (pad) SELECT TOP 200 'x' FROM sys.all_objects; SET @i += 1; END"
+step "DIAGNOSE"
+run sql1 "USE FullDemo; SELECT f.name, f.size / 128 AS size_mb, FILEPROPERTY(f.name, 'SpaceUsed') / 128 AS used_mb, f.max_size / 128 AS max_mb, v.available_bytes / 1073741824 AS disk_free_gb FROM FullDemo.sys.database_files f CROSS APPLY sys.dm_os_volume_stats(DB_ID('FullDemo'), f.file_id) v WHERE f.type = 0"
+step "FIX: raise the limit (or add a file on another volume)"
+run sql1 "ALTER DATABASE FullDemo MODIFY FILE (NAME = FullDemo, MAXSIZE = 256MB)"
+step "VERIFY"
+run sql1 "INSERT INTO FullDemo.dbo.t (pad) SELECT TOP 200 'x' FROM sys.all_objects; SELECT @@ROWCOUNT AS inserted"
+run sql1 "DROP DATABASE FullDemo"

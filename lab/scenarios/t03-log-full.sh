@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# T03: transaction log full (9002) in a FULL recovery database that has no log backups.
+source "$(dirname "$0")/lib.sh"
+run sql1 "IF DB_ID('LogDemo') IS NOT NULL DROP DATABASE LogDemo; CREATE DATABASE LogDemo"
+run sql1 "ALTER DATABASE LogDemo SET RECOVERY FULL; ALTER DATABASE LogDemo MODIFY FILE (NAME = LogDemo_log, FILEGROWTH = 8MB); ALTER DATABASE LogDemo MODIFY FILE (NAME = LogDemo_log, MAXSIZE = 40MB)"
+run sql1 "BACKUP DATABASE LogDemo TO DISK = '/var/opt/mssql/data/LogDemo.bak' WITH INIT"
+run sql1 "CREATE TABLE LogDemo.dbo.t (id int IDENTITY, pad char(4000) NOT NULL DEFAULT 'x')"
+step "PROBLEM"
+run sql1 "SET XACT_ABORT ON; DECLARE @i int = 0; WHILE @i < 200 BEGIN INSERT INTO LogDemo.dbo.t (pad) SELECT TOP 500 'x' FROM sys.all_objects; SET @i += 1; END"
+step "DIAGNOSE"
+run sql1 "SELECT name, recovery_model_desc, log_reuse_wait_desc FROM sys.databases WHERE name = 'LogDemo'"
+run sql1 "SELECT name, size / 128 AS size_mb, CASE max_size WHEN -1 THEN -1 ELSE max_size / 128 END AS max_mb FROM sys.master_files WHERE database_id = DB_ID('LogDemo')"
+step "FIX: take a log backup (never switch to SIMPLE in an AG database)"
+run sql1 "BACKUP LOG LogDemo TO DISK = '/var/opt/mssql/data/LogDemo.trn' WITH INIT"
+run sql1 "SELECT name, log_reuse_wait_desc FROM sys.databases WHERE name = 'LogDemo'"
+step "VERIFY"
+run sql1 "INSERT INTO LogDemo.dbo.t (pad) SELECT TOP 500 'x' FROM sys.all_objects; SELECT @@ROWCOUNT AS inserted"
+run sql1 "DROP DATABASE LogDemo"

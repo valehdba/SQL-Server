@@ -1,0 +1,32 @@
+
+sql1> IF DB_ID('FullDemo') IS NOT NULL DROP DATABASE FullDemo; CREATE DATABASE FullDemo
+
+sql1> ALTER DATABASE FullDemo MODIFY FILE (NAME = FullDemo, FILEGROWTH = 8MB); ALTER DATABASE FullDemo MODIFY FILE (NAME = FullDemo, MAXSIZE = 24MB)
+
+sql1> CREATE TABLE FullDemo.dbo.t (id int IDENTITY, pad char(8000) NOT NULL DEFAULT 'x')
+
+=== PROBLEM ===
+
+sql1> SET XACT_ABORT ON; DECLARE @i int = 0; WHILE @i < 100 BEGIN INSERT INTO FullDemo.dbo.t (pad) SELECT TOP 200 'x' FROM sys.all_objects; SET @i += 1; END
+Msg 1105, Level 17, State 2, Server sql1, Line 1
+Could not allocate space for object 'dbo.t' in database 'FullDemo' because the 'PRIMARY' filegroup is full due to lack of storage space or database files reaching the maximum allowed size. Note that UNLIMITED files are still limited to 16TB. Create the necessary space by dropping objects in the filegroup, adding additional files to the filegroup, or setting autogrowth on for existing files in the filegroup.
+
+=== DIAGNOSE ===
+
+sql1> USE FullDemo; SELECT f.name, f.size / 128 AS size_mb, FILEPROPERTY(f.name, 'SpaceUsed') / 128 AS used_mb, f.max_size / 128 AS max_mb, v.available_bytes / 1073741824 AS disk_free_gb FROM FullDemo.sys.database_files f CROSS APPLY sys.dm_os_volume_stats(DB_ID('FullDemo'), f.file_id) v WHERE f.type = 0
+name|size_mb|used_mb|max_mb|disk_free_gb
+----|-------|-------|------|------------
+FullDemo|24|24|24|19
+
+=== FIX: raise the limit (or add a file on another volume) ===
+
+sql1> ALTER DATABASE FullDemo MODIFY FILE (NAME = FullDemo, MAXSIZE = 256MB)
+
+=== VERIFY ===
+
+sql1> INSERT INTO FullDemo.dbo.t (pad) SELECT TOP 200 'x' FROM sys.all_objects; SELECT @@ROWCOUNT AS inserted
+inserted
+--------
+200
+
+sql1> DROP DATABASE FullDemo

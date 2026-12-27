@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="966" height="358" viewBox="0 0 966 358" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<rect x="0" y="0" width="966" height="358" rx="10" fill="#111827" stroke="none" />
+<rect x="0" y="0" width="966" height="36" rx="10" fill="#1f2937" stroke="none" />
+<circle cx="20" cy="18" r="6" fill="#ef4444"/><circle cx="40" cy="18" r="6" fill="#f59e0b"/><circle cx="60" cy="18" r="6" fill="#10b981"/>
+<text x="82" y="23" font-size="13" fill="#d1d5db" font-weight="600" text-anchor="start" xml:space="preserve">Docker lab, real çıxış: t02-orphaned-user (həll və yoxlama)</text>
+<text x="20" y="60" font-size="13" fill="#fbbf24" font-weight="700" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve">=== FIX: recreate the login on the secondary with the SID of the primary ===</text>
+<text x="20" y="78" font-size="13" fill="#e5e7eb" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve"></text>
+<text x="20" y="96" font-size="13" fill="#7dd3fc" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve">sql2&gt; DROP LOGIN app_user; CREATE LOGIN app_user WITH PASSWORD = &#x27;********&#x27;, SID = 0x715694C37A5B5A42AA5F08FD12B07253</text>
+<text x="20" y="114" font-size="13" fill="#e5e7eb" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve"></text>
+<text x="20" y="132" font-size="13" fill="#fbbf24" font-weight="700" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve">=== VERIFY ===</text>
+<text x="20" y="150" font-size="13" fill="#e5e7eb" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve"></text>
+<text x="20" y="168" font-size="13" fill="#7dd3fc" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve">sql2&gt; sqlcmd -U app_user -d SalesDB</text>
+<text x="20" y="186" font-size="13" fill="#e5e7eb" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve">login_name  db</text>
+<text x="20" y="204" font-size="13" fill="#e5e7eb" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve">----------  -------</text>
+<text x="20" y="222" font-size="13" fill="#e5e7eb" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve">app_user    SalesDB</text>
+<text x="20" y="240" font-size="13" fill="#e5e7eb" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve"></text>
+<text x="20" y="258" font-size="13" fill="#7dd3fc" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve">sql1&gt; USE SalesDB; DROP USER app_user</text>
+<text x="20" y="276" font-size="13" fill="#e5e7eb" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve"></text>
+<text x="20" y="294" font-size="13" fill="#7dd3fc" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve">sql1&gt; DROP LOGIN app_user</text>
+<text x="20" y="312" font-size="13" fill="#e5e7eb" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve"></text>
+<text x="20" y="330" font-size="13" fill="#7dd3fc" font-weight="400" text-anchor="start" font-family="SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" xml:space="preserve">sql2&gt; DROP LOGIN app_user</text>
+</svg>

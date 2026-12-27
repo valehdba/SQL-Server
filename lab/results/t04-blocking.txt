@@ -1,0 +1,37 @@
+
+sql1> IF DB_ID('BlockDemo') IS NOT NULL DROP DATABASE BlockDemo; CREATE DATABASE BlockDemo
+
+sql1> CREATE TABLE BlockDemo.dbo.account (id int PRIMARY KEY, balance int); INSERT INTO BlockDemo.dbo.account VALUES (1, 100), (2, 200)
+
+=== PROBLEM: session 1 updates and never commits, session 2 waits ===
+
+=== DIAGNOSE ===
+
+sql1> SELECT r.session_id, r.blocking_session_id AS blocker, r.wait_type, r.wait_time / 1000 AS wait_s, LEFT(t.text, 70) AS query FROM sys.dm_exec_requests r CROSS APPLY sys.dm_exec_sql_text(r.sql_handle) t WHERE r.blocking_session_id <> 0
+session_id|blocker|wait_type|wait_s|query
+----------|-------|---------|------|-----
+70|56|LCK_M_X|8|(@1 int,@2 tinyint)UPDATE [dbo].[account] set [balance] = [balance]+@1
+
+sql1> SELECT s.session_id AS head_blocker, s.status, s.open_transaction_count AS open_tran, s.login_name, LEFT(t.text, 90) AS last_query FROM sys.dm_exec_sessions s JOIN sys.dm_exec_connections c ON c.session_id = s.session_id CROSS APPLY sys.dm_exec_sql_text(c.most_recent_sql_handle) t WHERE s.session_id IN (SELECT blocking_session_id FROM sys.dm_exec_requests WHERE blocking_session_id <> 0) AND s.session_id NOT IN (SELECT session_id FROM sys.dm_exec_requests WHERE blocking_session_id <> 0)
+head_blocker|status|open_tran|login_name|last_query
+------------|------|---------|----------|----------
+56|running|1|sa|USE BlockDemo; BEGIN TRAN; UPDATE dbo.account SET balance = balance - 10 WHERE id = 1; WAI
+
+=== FIX: kill the head blocker (its transaction rolls back) ===
+
+sql1> KILL 56
+
+=== VERIFY ===
+
+sql1> SELECT id, balance FROM BlockDemo.dbo.account ORDER BY id
+id|balance
+--|-------
+1|110
+2|200
+
+sql1> SELECT COUNT(*) AS blocked_sessions FROM sys.dm_exec_requests WHERE blocking_session_id <> 0
+blocked_sessions
+----------------
+0
+
+sql1> DROP DATABASE BlockDemo

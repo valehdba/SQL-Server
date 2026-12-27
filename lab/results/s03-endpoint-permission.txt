@@ -1,0 +1,38 @@
+
+=== PROBLEM: revoke CONNECT from sql1_login on sql2 and reconnect ===
+
+sql2> REVOKE CONNECT ON ENDPOINT::Hadr_endpoint FROM sql1_login
+
+sql2> ALTER ENDPOINT Hadr_endpoint STATE = STOPPED; ALTER ENDPOINT Hadr_endpoint STATE = STARTED
+
+=== DIAGNOSE ===
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|DISCONNECTED|SalesDB|NOT SYNCHRONIZING|NULL|NULL|0
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|60|0
+
+sql2 errorlog> grep -i mirroring
+2026-12-27 19:35:07.56 Logon       Database Mirroring login attempt failed with error: 'Connection handshake failed. The login 'sql1_login' does not have CONNECT permission on the endpoint. State 84.'.  [SERVER: 172.18.0.3]
+2026-12-27 19:35:07.59 Logon       Database Mirroring login attempt failed with error: 'Connection handshake failed. The login 'sql1_login' does not have CONNECT permission on the endpoint. State 84.'.  [CLIENT: 172.18.0.3]
+2026-12-27 19:35:10.83 Logon       Database Mirroring login attempt failed with error: 'Connection handshake failed. The login 'sql1_login' does not have CONNECT permission on the endpoint. State 84.'.  [SERVER: 172.18.0.3]
+
+sql2> SELECT p.permission_name, p.state_desc, SUSER_NAME(p.grantee_principal_id) AS grantee FROM sys.server_permissions p WHERE p.class_desc = 'ENDPOINT' AND p.major_id = (SELECT endpoint_id FROM sys.endpoints WHERE name = 'Hadr_endpoint')
+permission_name|state_desc|grantee
+---------------|----------|-------
+CONNECT|GRANT|sql3_login
+
+=== FIX ===
+
+sql2> GRANT CONNECT ON ENDPOINT::Hadr_endpoint TO sql1_login
+
+=== VERIFY ===
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|0|0
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|0|0

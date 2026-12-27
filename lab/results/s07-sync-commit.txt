@@ -1,0 +1,58 @@
+
+=== PART A: sql2 freezes, default settings ===
+host> docker pause sqlag-sql2
+
+sql1> SET NOCOUNT ON; DECLARE @t datetime2 = SYSUTCDATETIME(); INSERT INTO SalesDB.dbo.orders (customer, amount) VALUES (N'sync-test', 1); SELECT DATEDIFF(MILLISECOND, @t, SYSUTCDATETIME()) AS commit_ms
+commit_ms
+---------
+9462
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|DISCONNECTED|SalesDB|NOT SYNCHRONIZING|NULL|NULL|48
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|60|4
+host> docker unpause sqlag-sql2
+
+=== PART B: REQUIRED_SYNCHRONIZED_SECONDARIES_TO_COMMIT = 1 ===
+
+sql1> ALTER AVAILABILITY GROUP AG1 SET (REQUIRED_SYNCHRONIZED_SECONDARIES_TO_COMMIT = 1)
+host> docker pause sqlag-sql2
+
+sql1> SET NOCOUNT ON; DECLARE @t datetime2 = SYSUTCDATETIME(); INSERT INTO SalesDB.dbo.orders (customer, amount) VALUES (N'sync-test', 1); SELECT DATEDIFF(MILLISECOND, @t, SYSUTCDATETIME()) AS commit_ms
+Msg 988, Level 14, State 1, Server sql1, Line 1
+Unable to access database 'SalesDB' because it lacks a quorum of nodes for high availability. Try the operation again later.
+
+=== DIAGNOSE ===
+
+sql1> SELECT name, required_synchronized_secondaries_to_commit AS required_sync FROM sys.availability_groups
+name|required_sync
+----|-------------
+AG1|1
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|DISCONNECTED|SalesDB|NOT SYNCHRONIZING|NULL|NULL|0
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|60|0
+
+=== FIX: bring the replica back, or lower the requirement ===
+
+sql1> ALTER AVAILABILITY GROUP AG1 SET (REQUIRED_SYNCHRONIZED_SECONDARIES_TO_COMMIT = 0)
+
+sql1> SET NOCOUNT ON; DECLARE @t datetime2 = SYSUTCDATETIME(); INSERT INTO SalesDB.dbo.orders (customer, amount) VALUES (N'sync-test', 1); SELECT DATEDIFF(MILLISECOND, @t, SYSUTCDATETIME()) AS commit_ms
+commit_ms
+---------
+5
+host> docker unpause sqlag-sql2
+
+=== VERIFY ===
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|64|8
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|60|0

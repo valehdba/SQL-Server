@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="426" viewBox="0 0 760 426" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<rect x="0" y="0" width="760" height="426" rx="8" fill="#f1f5f9" stroke="#64748b" />
+<rect x="0" y="0" width="760" height="40" rx="8" fill="#334155" stroke="none" />
+<text x="16" y="26" font-size="14" fill="#ffffff" font-weight="600" text-anchor="start" xml:space="preserve">SQL Server Setup · Feature Selection / Server Configuration</text>
+<text x="744" y="26" font-size="13" fill="#cbd5e1" font-weight="400" text-anchor="end" xml:space="preserve">—  ▢  ✕</text>
+<text x="32" y="62" font-size="11" fill="#b91c1c" font-weight="700" text-anchor="start" xml:space="preserve">SXEMATİK ŞƏKİL (real ekran görüntüsü deyil)</text>
+<rect x="34" y="80" width="15" height="15" rx="2" fill="#2563eb" stroke="#64748b" />
+<text x="41.5" y="92" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">✓</text>
+<text x="60" y="92" font-size="13" fill="#1f2933" font-weight="700" text-anchor="start" xml:space="preserve">Database Engine Services</text>
+<rect x="34" y="107" width="15" height="15" rx="2" fill="#ffffff" stroke="#64748b" />
+<text x="60" y="119" font-size="13" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">SQL Server Replication</text>
+<rect x="34" y="134" width="15" height="15" rx="2" fill="#ffffff" stroke="#64748b" />
+<text x="60" y="146" font-size="13" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">Analysis Services</text>
+<text x="32" y="167" font-size="15" fill="#1f2933" font-weight="700" text-anchor="start" xml:space="preserve">Service Accounts</text>
+<rect x="32" y="191" width="696" height="26" rx="0" fill="#e2e8f0" stroke="#cbd5e1" />
+<text x="40.0" y="208" font-size="12" fill="#1f2933" font-weight="700" text-anchor="start" xml:space="preserve">Service</text>
+<text x="272.0" y="208" font-size="12" fill="#1f2933" font-weight="700" text-anchor="start" xml:space="preserve">Account Name</text>
+<text x="504.0" y="208" font-size="12" fill="#1f2933" font-weight="700" text-anchor="start" xml:space="preserve">Startup Type</text>
+<rect x="32" y="217" width="696" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" />
+<text x="40.0" y="234" font-size="12" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">SQL Server Agent</text>
+<text x="272.0" y="234" font-size="12" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">CORP\svc_sql</text>
+<text x="504.0" y="234" font-size="12" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">Automatic</text>
+<rect x="32" y="243" width="696" height="26" rx="0" fill="#ffffff" stroke="#cbd5e1" />
+<text x="40.0" y="260" font-size="12" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">SQL Server Database Engine</text>
+<text x="272.0" y="260" font-size="12" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">CORP\svc_sql</text>
+<text x="504.0" y="260" font-size="12" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">Automatic</text>
+<rect x="34" y="281" width="15" height="15" rx="2" fill="#2563eb" stroke="#64748b" />
+<text x="41.5" y="293" font-size="11" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">✓</text>
+<text x="60" y="293" font-size="13" fill="#1f2933" font-weight="700" text-anchor="start" xml:space="preserve">Grant Perform Volume Maintenance Task privilege</text>
+<rect x="32" y="306" width="696" height="28" rx="4" fill="#fef3c7" stroke="#d97706" />
+<text x="42" y="325" font-size="12.5" fill="#92400e" font-weight="700" text-anchor="start" xml:space="preserve">İki node-da eyni domain hesabı. NT Service\... ilə qalmasın.</text>
+<rect x="646" y="350" width="82" height="30" rx="4" fill="#e2e8f0" stroke="#94a3b8" />
+<text x="687.0" y="370" font-size="13" fill="#1f2933" font-weight="400" text-anchor="middle" xml:space="preserve">Cancel</text>
+<rect x="570" y="350" width="66" height="30" rx="4" fill="#2563eb" stroke="#94a3b8" />
+<text x="603.0" y="370" font-size="13" fill="#ffffff" font-weight="400" text-anchor="middle" xml:space="preserve">Next</text>
+<rect x="494" y="350" width="66" height="30" rx="4" fill="#e2e8f0" stroke="#94a3b8" />
+<text x="527.0" y="370" font-size="13" fill="#1f2933" font-weight="400" text-anchor="middle" xml:space="preserve">Back</text>
+<text x="744" y="414" font-size="11" fill="#64748b" font-weight="400" text-anchor="end" xml:space="preserve">Sarı sətir = diqqət ediləcək yer</text>
+</svg>

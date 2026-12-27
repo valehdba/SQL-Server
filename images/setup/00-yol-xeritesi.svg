@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker></defs>
+<rect x="0" y="0" width="900" height="330" rx="10" fill="#ffffff" stroke="#d9e2ec" />
+<text x="24" y="34" font-size="18" fill="#1f2933" font-weight="700" text-anchor="start" xml:space="preserve">Yol xəritəsi: 12 addım</text>
+<rect x="40" y="65" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="60" y="97" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">1. VirtualBox + ISO</text>
+<line x1="220" y1="91" x2="255" y2="91" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="255" y="65" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="275" y="97" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">2. 3 VM yarat</text>
+<line x1="435" y1="91" x2="470" y2="91" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="470" y="65" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="490" y="97" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">3. Windows Server</text>
+<line x1="650" y1="91" x2="685" y2="91" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="685" y="65" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="705" y="97" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">4. DC01: AD + DNS</text>
+<line x1="775" y1="117" x2="775" y2="153" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="685" y="153" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="705" y="185" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">5. SQL1/2 domain-ə</text>
+<line x1="685" y1="179" x2="650" y2="179" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="470" y="153" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="490" y="185" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">6. SQL Server quraşdır</text>
+<line x1="470" y1="179" x2="435" y2="179" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="255" y="153" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="275" y="185" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">7. WSFC klaster</text>
+<line x1="255" y1="179" x2="220" y2="179" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="153" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="60" y="185" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">8. Witness/quorum</text>
+<line x1="130" y1="205" x2="130" y2="241" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="241" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="60" y="273" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">9. Always On aktiv et</text>
+<line x1="220" y1="267" x2="255" y2="267" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="255" y="241" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="275" y="273" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">10. AG + baza</text>
+<line x1="435" y1="267" x2="470" y2="267" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="470" y="241" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="490" y="273" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">11. Listener</text>
+<line x1="650" y1="267" x2="685" y2="267" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="685" y="241" width="180" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" />
+<text x="705" y="273" font-size="13.5" fill="#1f2933" font-weight="600" text-anchor="start" xml:space="preserve">12. Failover testi</text>
+</svg>

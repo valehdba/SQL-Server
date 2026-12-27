@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="440" viewBox="0 0 980 440" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker></defs>
+<rect x="0" y="0" width="980" height="440" rx="10" fill="#ffffff" stroke="#d9e2ec" />
+<text x="24" y="34" font-size="18" fill="#1f2933" font-weight="700" text-anchor="start" xml:space="preserve">AG sinxron deyil: haradan başlamalı?</text>
+<rect x="340" y="55" width="300" height="56" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="490.0" y="79" font-size="13.5" fill="#1f2933" font-weight="700" text-anchor="middle" xml:space="preserve">ag-health.sql (primary-də)</text>
+<text x="490.0" y="98" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle" xml:space="preserve">connected / sync_state / suspend_reason</text>
+<rect x="30" y="165" width="280" height="56" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+<text x="170.0" y="189" font-size="13.5" fill="#1f2933" font-weight="700" text-anchor="middle" xml:space="preserve">DISCONNECTED</text>
+<text x="170.0" y="208" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle" xml:space="preserve">endpoint, firewall, icazə</text>
+<rect x="350" y="165" width="280" height="56" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+<text x="490.0" y="189" font-size="13.5" fill="#1f2933" font-weight="700" text-anchor="middle" xml:space="preserve">CONNECTED + NOT SYNCHRONIZING</text>
+<text x="490.0" y="208" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle" xml:space="preserve">suspend_reason-a bax</text>
+<rect x="670" y="165" width="280" height="56" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="810.0" y="189" font-size="13.5" fill="#1f2933" font-weight="700" text-anchor="middle" xml:space="preserve">SYNCHRONIZ..., növbə böyüyür</text>
+<text x="810.0" y="208" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle" xml:space="preserve">send_kb / redo_kb</text>
+<rect x="30" y="280" width="280" height="56" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+<text x="170.0" y="304" font-size="13.5" fill="#1f2933" font-weight="700" text-anchor="middle" xml:space="preserve">S02 · S03 · S04</text>
+<text x="170.0" y="323" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle" xml:space="preserve">errorlog + endpoint state</text>
+<rect x="350" y="280" width="280" height="56" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+<text x="490.0" y="304" font-size="13.5" fill="#1f2933" font-weight="700" text-anchor="middle" xml:space="preserve">S01 (USER) · S05 (REDO)</text>
+<text x="490.0" y="323" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle" xml:space="preserve">S10 (PARTNER) → RESUME</text>
+<rect x="670" y="280" width="280" height="56" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="810.0" y="304" font-size="13.5" fill="#1f2933" font-weight="700" text-anchor="middle" xml:space="preserve">S06 (redo bloklanıb)</text>
+<text x="810.0" y="323" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle" xml:space="preserve">S07 (commit gözləyir)</text>
+<rect x="350" y="370" width="280" height="56" rx="8" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="490.0" y="394" font-size="13.5" fill="#1f2933" font-weight="700" text-anchor="middle" xml:space="preserve">Baza replikada yoxdur?</text>
+<text x="490.0" y="413" font-size="12" fill="#52606d" font-weight="400" text-anchor="middle" xml:space="preserve">S08 (seeding) · S09 (manual join)</text>
+<line x1="420" y1="111" x2="170" y2="165" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="490" y1="111" x2="490" y2="165" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="560" y1="111" x2="810" y2="165" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="170" y1="221" x2="170" y2="280" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="490" y1="221" x2="490" y2="280" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="810" y1="221" x2="810" y2="280" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/>
+</svg>

@@ -1,0 +1,50 @@
+
+=== PROBLEM: add a data file in a folder that sql2 cannot write to ===
+
+sql1> ALTER DATABASE SalesDB ADD FILE (NAME = SalesDB_2, FILENAME = '/var/opt/mssql/data/extra/SalesDB_2.ndf', SIZE = 8MB)
+
+=== DIAGNOSE ===
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|CONNECTED|SalesDB|NOT SYNCHRONIZING|SUSPEND_FROM_REDO|NULL|136
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|60|0
+
+sql2 errorlog> grep -iE "error: 5123|suspended|CREATE FILE"
+2026-12-27 19:36:08.13 spid91s     Error: 5123, Severity: 16, State: 1.
+2026-12-27 19:36:08.13 spid91s     CREATE FILE encountered operating system error 5(Access is denied.) while attempting to open or create the physical file '/var/opt/mssql/data/extra/SalesDB_2.ndf'.
+2026-12-27 19:36:08.13 spid91s     Error: 5123, Severity: 16, State: 1.
+2026-12-27 19:36:08.13 spid91s     CREATE FILE encountered operating system error 5(Access is denied.) while attempting to open or create the physical file '/var/opt/mssql/data/extra/SalesDB_2.ndf'.
+2026-12-27 19:36:08.14 spid91s     Always On Availability Groups data movement for database 'SalesDB' has been suspended for the following reason: "system" (Source ID 2; Source string: 'SUSPEND_FROM_REDO'). To resume data movement
+2026-12-27 19:36:08.14 spid91s     During redoing of a logged operation in database 'SalesDB' (page (0:0) if any), an error occurred at log record ID (55:3928:1). Typically, the specific failure is previously logged as an error in
+
+=== FIX: repair the folder, then resume ===
+
+sql2 shell> chown mssql /var/opt/mssql/data/extra && chmod 770 /var/opt/mssql/data/extra
+
+sql2> ALTER DATABASE SalesDB SET HADR RESUME
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|60|0
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|60|0
+
+=== VERIFY ===
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|60|0
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|60|0
+
+sql2> SELECT name, physical_name, state_desc FROM sys.master_files WHERE database_id = DB_ID('SalesDB')
+name|physical_name|state_desc
+----|-------------|----------
+SalesDB|/var/opt/mssql/data/SalesDB.mdf|ONLINE
+SalesDB_log|/var/opt/mssql/data/SalesDB_log.ldf|ONLINE
+SalesDB_2|/var/opt/mssql/data/extra/SalesDB_2.ndf|ONLINE

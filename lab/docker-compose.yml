@@ -1,0 +1,31 @@
+# Test lab: 3 SQL Server (Linux) replicas, AG with CLUSTER_TYPE = NONE.
+# Not for production. Apple Silicon runs these amd64 images under emulation.
+name: sqlag-lab
+
+x-sql: &sql
+  image: ${MSSQL_IMAGE:-mcr.microsoft.com/mssql/server:2025-latest}
+  platform: linux/amd64
+  mem_limit: 3g
+  environment: &env
+    ACCEPT_EULA: "Y"
+    MSSQL_PID: Developer
+    MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set it in lab/.env}
+    MSSQL_ENABLE_HADR: "1"
+    MSSQL_AGENT_ENABLED: "true"
+
+services:
+  sql1:
+    <<: *sql
+    hostname: sql1
+    container_name: sqlag-sql1
+    ports: ["127.0.0.1:14331:1433"]
+  sql2:
+    <<: *sql
+    hostname: sql2
+    container_name: sqlag-sql2
+    ports: ["127.0.0.1:14332:1433"]
+  sql3:
+    <<: *sql
+    hostname: sql3
+    container_name: sqlag-sql3
+    ports: ["127.0.0.1:14333:1433"]

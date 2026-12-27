@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# T08: high CPU / slow query - find it, find the missing index, verify the improvement.
+source "$(dirname "$0")/lib.sh"
+run sql1 "IF DB_ID('PerfDemo') IS NOT NULL DROP DATABASE PerfDemo; CREATE DATABASE PerfDemo"
+run sql1 "ALTER DATABASE PerfDemo SET QUERY_STORE = ON (OPERATION_MODE = READ_WRITE, QUERY_CAPTURE_MODE = ALL)"
+run sql1 "CREATE TABLE PerfDemo.dbo.sales (id int IDENTITY PRIMARY KEY, customer_id int NOT NULL, amount int NOT NULL, pad char(200) NOT NULL DEFAULT 'x'); INSERT INTO PerfDemo.dbo.sales (customer_id, amount) SELECT TOP 300000 ABS(CHECKSUM(NEWID())) % 5000, 10 FROM sys.all_columns a CROSS JOIN sys.all_columns b"
+step "PROBLEM: the same query runs again and again"
+run sql1 "USE PerfDemo; DECLARE @i int = 0, @s bigint, @c int; WHILE @i < 100 BEGIN SET @c = @i; SELECT @s = SUM(amount) FROM dbo.sales WHERE customer_id = @c; SET @i += 1; END"
+step "DIAGNOSE: top CPU consumers"
+run sql1 "SELECT TOP 3 qs.execution_count AS execs, qs.total_worker_time / 1000 AS cpu_ms, qs.total_logical_reads / qs.execution_count AS reads_per_exec, LEFT(SUBSTRING(t.text, qs.statement_start_offset / 2 + 1, 70), 70) AS statement FROM sys.dm_exec_query_stats qs CROSS APPLY sys.dm_exec_sql_text(qs.sql_handle) t ORDER BY qs.total_worker_time DESC"
+run sql1 "SELECT TOP 3 d.statement AS table_name, d.equality_columns, d.included_columns, s.user_seeks, CAST(s.avg_user_impact AS int) AS impact_pct FROM sys.dm_db_missing_index_details d JOIN sys.dm_db_missing_index_groups g ON g.index_handle = d.index_handle JOIN sys.dm_db_missing_index_group_stats s ON s.group_handle = g.index_group_handle WHERE d.database_id = DB_ID('PerfDemo')"
+step "FIX: create the index"
+run sql1 "CREATE INDEX ix_sales_customer ON PerfDemo.dbo.sales (customer_id) INCLUDE (amount)"
+step "VERIFY: logical reads before and after"
+run sql1 "USE PerfDemo; SET STATISTICS IO ON; DECLARE @s bigint; SELECT @s = SUM(amount) FROM dbo.sales WITH (INDEX(1)) WHERE customer_id = 7; SELECT @s = SUM(amount) FROM dbo.sales WHERE customer_id = 7"
+run sql1 "DROP DATABASE PerfDemo"
