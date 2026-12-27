@@ -1,0 +1,45 @@
+
+=== Top waits since startup ===
+
+sql1> SELECT TOP 6 wait_type, waiting_tasks_count AS tasks, wait_time_ms / 1000 AS wait_s, signal_wait_time_ms / 1000 AS signal_s FROM sys.dm_os_wait_stats WHERE wait_type NOT LIKE '%SLEEP%' AND wait_type NOT LIKE '%QUEUE%' AND wait_type NOT LIKE 'XE%' AND wait_type NOT LIKE 'BROKER%' AND wait_type NOT IN ('WAITFOR', 'DIRTY_PAGE_POLL', 'HADR_FILESTREAM_IOMGR_IOCOMPLETION', 'REQUEST_FOR_DEADLOCK_SEARCH', 'CHECKPOINT_QUEUE', 'SP_SERVER_DIAGNOSTICS_SLEEP', 'HADR_WORK_QUEUE', 'HADR_NOTIFICATION_DEQUEUE', 'CLR_AUTO_EVENT', 'HADR_TIMER_TASK', 'HADR_CLUSAPI_CALL', 'SOS_WORK_DISPATCHER', 'VDI_CLIENT_OTHER', 'HADR_LOGCAPTURE_WAIT', 'PWAIT_EXTENSIBILITY_CLEANUP_TASK', 'AZURE_IMDS_VERSIONS', 'HADR_DB_COMMAND', 'PREEMPTIVE_XE_DISPATCHER') ORDER BY wait_time_ms DESC
+wait_type|tasks|wait_s|signal_s
+---------|-----|------|--------
+HADR_SYNC_COMMIT|292|57|0
+PARALLEL_REDO_WORKER_WAIT_WORK|5902|39|0
+LCK_M_X|4|18|0
+PREEMPTIVE_OS_CRYPTOPS|604|13|0
+PWAIT_ALL_COMPONENTS_INITIALIZED|4|7|0
+STARTUP_DEPENDENCY_MANAGER|76|7|0
+
+=== Memory ===
+
+sql1> SELECT name, value_in_use FROM sys.configurations WHERE name IN ('max server memory (MB)', 'min server memory (MB)', 'max degree of parallelism', 'cost threshold for parallelism')
+name|value_in_use
+----|------------
+cost threshold for parallelism|5
+max degree of parallelism|0
+min server memory (MB)|16
+max server memory (MB)|2147483647
+
+sql1> SELECT total_physical_memory_kb / 1024 AS os_total_mb, available_physical_memory_kb / 1024 AS os_free_mb, system_memory_state_desc FROM sys.dm_os_sys_memory
+os_total_mb|os_free_mb|system_memory_state_desc
+-----------|----------|------------------------
+2458|942|Available physical memory is high
+
+=== tempdb usage ===
+
+sql1> SELECT SUM(user_object_reserved_page_count) / 128 AS user_mb, SUM(internal_object_reserved_page_count) / 128 AS internal_mb, SUM(version_store_reserved_page_count) / 128 AS version_store_mb, SUM(unallocated_extent_page_count) / 128 AS free_mb FROM tempdb.sys.dm_db_file_space_usage
+user_mb|internal_mb|version_store_mb|free_mb
+-------|-----------|----------------|-------
+1|0|0|60
+
+=== Databases without a recent backup ===
+
+sql1> SELECT d.name, d.recovery_model_desc AS recovery, MAX(CASE WHEN b.type = 'D' THEN b.backup_finish_date END) AS last_full, MAX(CASE WHEN b.type = 'L' THEN b.backup_finish_date END) AS last_log FROM sys.databases d LEFT JOIN msdb.dbo.backupset b ON b.database_name = d.name WHERE d.name <> 'tempdb' GROUP BY d.name, d.recovery_model_desc ORDER BY d.name
+name|recovery|last_full|last_log
+----|--------|---------|--------
+HrDB|FULL|2026-12-27 19:38:44.000|2026-12-27 19:38:45.000
+master|SIMPLE|NULL|NULL
+model|FULL|NULL|NULL
+msdb|SIMPLE|NULL|NULL
+SalesDB|FULL|2026-12-27 19:33:56.000|2026-12-27 19:36:05.000

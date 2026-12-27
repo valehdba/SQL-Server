@@ -1,0 +1,42 @@
+
+=== SETUP: remove HrDB from the secondary sql2 and reseed it by hand ===
+
+sql1> ALTER AVAILABILITY GROUP AG1 MODIFY REPLICA ON N'sql2' WITH (SEEDING_MODE = MANUAL)
+
+sql2> ALTER DATABASE HrDB SET HADR OFF
+
+sql2> DROP DATABASE HrDB
+
+sql1> BACKUP DATABASE HrDB TO DISK = '/var/opt/mssql/data/HrDB_full.bak' WITH INIT
+
+sql1> CREATE TABLE HrDB.dbo.t (id int)
+
+sql1> BACKUP LOG HrDB TO DISK = '/var/opt/mssql/data/HrDB_log.trn' WITH INIT
+
+=== PROBLEM: restore only the full backup and try to join ===
+
+sql2> RESTORE DATABASE HrDB FROM DISK = '/var/opt/mssql/data/HrDB_full.bak' WITH NORECOVERY, REPLACE
+
+sql2> ALTER DATABASE HrDB SET HADR AVAILABILITY GROUP = AG1
+Msg 1412, Level 16, State 211, Server sql2, Line 1
+The remote copy of database "HrDB" has not been rolled forward to a point in time that is encompassed in the local copy of the database log.
+
+=== FIX: restore the log backup too (NORECOVERY), then join ===
+
+sql2> RESTORE LOG HrDB FROM DISK = '/var/opt/mssql/data/HrDB_log.trn' WITH NORECOVERY
+
+sql2> ALTER DATABASE HrDB SET HADR AVAILABILITY GROUP = AG1
+
+=== VERIFY ===
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|HrDB|SYNCHRONIZED|NULL|NULL|NULL
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|CONNECTED|HrDB|SYNCHRONIZED|NULL|104|0
+sql2|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|0|0
+sql3|SECONDARY|CONNECTED|HrDB|SYNCHRONIZING|NULL|0|0
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|0|0
+
+sql1> ALTER AVAILABILITY GROUP AG1 MODIFY REPLICA ON N'sql2' WITH (SEEDING_MODE = AUTOMATIC)

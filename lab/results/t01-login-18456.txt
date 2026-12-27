@@ -1,0 +1,39 @@
+
+sql1> IF SUSER_ID('report_user') IS NOT NULL DROP LOGIN report_user; CREATE LOGIN report_user WITH PASSWORD = '********'
+
+=== PROBLEM A: wrong password ===
+
+sql1> sqlcmd -U report_user -d master
+Sqlcmd: Error: Microsoft ODBC Driver 18 for SQL Server : Login failed for user 'report_user'..
+
+=== PROBLEM B: disabled login ===
+
+sql1> ALTER LOGIN report_user DISABLE
+
+sql1> sqlcmd -U report_user -d master
+Sqlcmd: Error: Microsoft ODBC Driver 18 for SQL Server : Login failed for user 'report_user'. Reason: The account is disabled..
+
+=== DIAGNOSE: the client message hides the reason, the error log has the State ===
+
+sql1> EXEC sys.xp_readerrorlog 0, 1, N'report_user'
+LogDate|ProcessInfo|Text
+-------|-----------|----
+2026-12-27 19:39:42.670|Logon|Login failed for user 'report_user'. Reason: Password did not match that for the login provided. [CLIENT: 172.18.0.3]
+2026-12-27 19:39:43.180|Logon|Login failed for user 'report_user'. Reason: The account is disabled. [CLIENT: 172.18.0.3]
+
+
+sql1> SELECT name, is_disabled, default_database_name, LOGINPROPERTY(name, 'IsLocked') AS is_locked FROM sys.sql_logins WHERE name = 'report_user'
+name|is_disabled|default_database_name|is_locked
+----|-----------|---------------------|---------
+report_user|1|master|0
+
+=== FIX ===
+
+sql1> ALTER LOGIN report_user ENABLE
+
+sql1> sqlcmd -U report_user -d master
+login_name|db
+----------|--
+report_user|master
+
+sql1> DROP LOGIN report_user

@@ -1,0 +1,53 @@
+
+=== SETUP: login + user on the primary, a same-named login with a different SID on sql2 ===
+
+sql1> CREATE LOGIN app_user WITH PASSWORD = '********'
+
+sql1> USE SalesDB; CREATE USER app_user FOR LOGIN app_user; ALTER ROLE db_datareader ADD MEMBER app_user
+
+sql2> CREATE LOGIN app_user WITH PASSWORD = '********'
+
+=== PROBLEM ===
+
+sql1> sqlcmd -U app_user -d SalesDB
+login_name|db
+----------|--
+app_user|SalesDB
+
+sql2> sqlcmd -U app_user -d SalesDB
+Sqlcmd: Error: Microsoft ODBC Driver 18 for SQL Server : Cannot open database "SalesDB" requested by the login. The login failed..
+Sqlcmd: Error: Microsoft ODBC Driver 18 for SQL Server : Login failed for user 'app_user'..
+
+=== DIAGNOSE: compare the SIDs ===
+
+sql1> SELECT name, CONVERT(varchar(100), sid, 1) AS login_sid FROM sys.server_principals WHERE name = 'app_user'
+name|login_sid
+----|---------
+app_user|0x715694C37A5B5A42AA5F08FD12B07253
+
+sql2> SELECT name, CONVERT(varchar(100), sid, 1) AS login_sid FROM sys.server_principals WHERE name = 'app_user'
+name|login_sid
+----|---------
+app_user|0xB99BCECADC45F04B860E4941DB623487
+
+sql2> SELECT dp.name AS orphaned_user FROM SalesDB.sys.database_principals dp LEFT JOIN sys.server_principals sp ON sp.sid = dp.sid WHERE dp.type = 'S' AND dp.authentication_type = 1 AND sp.sid IS NULL
+orphaned_user
+-------------
+app_user
+
+=== FIX: recreate the login on the secondary with the SID of the primary ===
+
+sql2> DROP LOGIN app_user; CREATE LOGIN app_user WITH PASSWORD = '********', SID = 0x715694C37A5B5A42AA5F08FD12B07253
+
+=== VERIFY ===
+
+sql2> sqlcmd -U app_user -d SalesDB
+login_name|db
+----------|--
+app_user|SalesDB
+
+sql1> USE SalesDB; DROP USER app_user
+
+sql1> DROP LOGIN app_user
+
+sql2> DROP LOGIN app_user

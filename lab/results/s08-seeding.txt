@@ -1,0 +1,47 @@
+
+=== PROBLEM: sql2 lost the CREATE ANY DATABASE permission of the AG ===
+
+sql2> ALTER AVAILABILITY GROUP AG1 DENY CREATE ANY DATABASE
+
+sql1> CREATE DATABASE HrDB
+
+sql1> ALTER DATABASE HrDB SET RECOVERY FULL
+
+sql1> BACKUP DATABASE HrDB TO DISK = '/var/opt/mssql/data/HrDB.bak' WITH INIT
+
+sql1> ALTER AVAILABILITY GROUP AG1 ADD DATABASE HrDB
+
+=== DIAGNOSE ===
+
+sql1> SELECT TOP 6 d.name AS db, ar.replica_server_name AS replica_name, s.current_state, s.failure_state_desc FROM sys.dm_hadr_automatic_seeding s JOIN sys.databases d ON d.group_database_id = s.ag_db_id JOIN sys.availability_replicas ar ON ar.replica_id = s.ag_remote_replica_id ORDER BY s.start_time DESC
+db|replica_name|current_state|failure_state_desc
+--|------------|-------------|------------------
+HrDB|sql2|FAILED|Request Denied
+HrDB|sql3|COMPLETED|NULL
+SalesDB|sql3|COMPLETED|NULL
+SalesDB|sql2|COMPLETED|NULL
+
+sql2> SELECT name FROM sys.databases WHERE database_id > 4
+name
+----
+SalesDB
+
+=== FIX: grant the permission and restart seeding ===
+
+sql2> ALTER AVAILABILITY GROUP AG1 GRANT CREATE ANY DATABASE
+
+sql1> ALTER AVAILABILITY GROUP AG1 MODIFY REPLICA ON N'sql2' WITH (SEEDING_MODE = MANUAL)
+
+sql1> ALTER AVAILABILITY GROUP AG1 MODIFY REPLICA ON N'sql2' WITH (SEEDING_MODE = AUTOMATIC)
+
+=== VERIFY ===
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|HrDB|SYNCHRONIZED|NULL|NULL|NULL
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|CONNECTED|HrDB|SYNCHRONIZED|NULL|0|0
+sql2|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|0|4
+sql3|SECONDARY|CONNECTED|HrDB|SYNCHRONIZING|NULL|0|0
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|0|0

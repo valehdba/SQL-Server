@@ -1,0 +1,58 @@
+
+sql1> IF DB_ID('CorruptDemo') IS NOT NULL DROP DATABASE CorruptDemo; CREATE DATABASE CorruptDemo
+
+sql1> ALTER DATABASE CorruptDemo SET RECOVERY FULL
+
+sql1> CREATE TABLE CorruptDemo.dbo.t (id int PRIMARY KEY, name varchar(100)); INSERT INTO CorruptDemo.dbo.t SELECT TOP 500 ROW_NUMBER() OVER (ORDER BY (SELECT 1)), 'row' FROM sys.all_objects
+
+sql1> BACKUP DATABASE CorruptDemo TO DISK = '/var/opt/mssql/data/CorruptDemo.bak' WITH INIT, CHECKSUM
+
+=== SETUP (lab only): damage data page 1:344 ===
+
+=== PROBLEM ===
+
+sql1> SELECT COUNT(name) AS rows_read FROM CorruptDemo.dbo.t
+Msg 824, Level 24, State 2, Server sql1, Line 1
+SQL Server detected a logical consistency-based I/O error: incorrect checksum (expected: 0x137cdd56; actual: 0xfc93913e). It occurred during a read of page (1:344) in database ID 7 at offset 0x000000002b0000 in file '/var/opt/mssql/data/CorruptDemo.mdf'.  Additional messages in the SQL Server error log or operating system error log may provide more detail. This is a severe error condition that threatens database integrity and must be corrected immediately. Complete a full database consistency check (DBCC CHECKDB). This error can be caused by many factors; for more information, see https://go.microsoft.com/fwlink/?linkid=2252374.
+
+=== DIAGNOSE ===
+
+sql1> SELECT DB_NAME(database_id) AS db, file_id, page_id, event_type, error_count FROM msdb.dbo.suspect_pages
+db|file_id|page_id|event_type|error_count
+--|-------|-------|----------|-----------
+CorruptDemo|1|344|2|1
+
+sql1> DBCC CHECKDB ('CorruptDemo') WITH NO_INFOMSGS, ALL_ERRORMSGS
+Msg 8939, Level 16, State 98, Server sql1, Line 1
+Table error: Object ID 1221579390, index ID 1, partition ID 72057594047234048, alloc unit ID 72057594053984256 (type In-row data), page (1:344). Test (IS_OFF (BUF_IOERR, pBUF->bstat)) failed. Values are 133129 and -4.
+Msg 8928, Level 16, State 1, Server sql1, Line 1
+Object ID 1221579390, index ID 1, partition ID 72057594047234048, alloc unit ID 72057594053984256 (type In-row data): Page (1:344) could not be processed.  See other errors for details.
+Msg 8980, Level 16, State 1, Server sql1, Line 1
+Table error: Object ID 1221579390, index ID 1, partition ID 72057594047234048, alloc unit ID 72057594053984256 (type In-row data). Index node page (1:345), slot 0 refers to child page (1:344) and previous child (0:0), but they were not encountered.
+Msg 8978, Level 16, State 1, Server sql1, Line 1
+Table error: Object ID 1221579390, index ID 1, partition ID 72057594047234048, alloc unit ID 72057594053984256 (type In-row data). Page (1:346) is missing a reference from previous page (1:344). Possible chain linkage problem.
+CHECKDB found 0 allocation errors and 4 consistency errors in table 't' (object ID 1221579390).
+CHECKDB found 0 allocation errors and 4 consistency errors in database 'CorruptDemo'.
+repair_allow_data_loss is the minimum repair level for the errors found by DBCC CHECKDB (CorruptDemo).
+
+=== FIX: page restore (no data loss) - not REPAIR_ALLOW_DATA_LOSS ===
+
+sql1> USE master; RESTORE DATABASE CorruptDemo PAGE = '1:344' FROM DISK = '/var/opt/mssql/data/CorruptDemo.bak' WITH NORECOVERY
+
+sql1> BACKUP LOG CorruptDemo TO DISK = '/var/opt/mssql/data/CorruptDemo_tail.trn' WITH INIT
+
+sql1> RESTORE LOG CorruptDemo FROM DISK = '/var/opt/mssql/data/CorruptDemo_tail.trn' WITH RECOVERY
+
+=== VERIFY ===
+
+sql1> SELECT COUNT(name) AS rows_read FROM CorruptDemo.dbo.t
+rows_read
+---------
+500
+
+sql1> DBCC CHECKDB ('CorruptDemo') WITH NO_INFOMSGS; SELECT 'CHECKDB clean' AS result
+result
+------
+CHECKDB clean
+
+sql1> DROP DATABASE CorruptDemo

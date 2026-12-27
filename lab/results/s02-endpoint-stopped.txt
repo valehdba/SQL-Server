@@ -1,0 +1,36 @@
+
+=== PROBLEM: stop the endpoint on sql2 ===
+
+sql2> ALTER ENDPOINT Hadr_endpoint STATE = STOPPED
+
+=== DIAGNOSE ===
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|DISCONNECTED|SalesDB|NOT SYNCHRONIZING|NULL|NULL|120
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|0|0
+
+sql1> SELECT replica_id, last_connect_error_number AS err, LEFT(last_connect_error_description, 120) AS description FROM sys.dm_hadr_availability_replica_states WHERE last_connect_error_number IS NOT NULL
+replica_id|err|description
+----------|---|-----------
+B484BE27-2FCF-46BB-AEC4-BCD1710A0A9D|10061|Connection attempt failed with error: '10061(No connection could be made because the target machine actively refused it.
+
+sql2> SELECT e.name, e.state_desc, t.port FROM sys.database_mirroring_endpoints e JOIN sys.tcp_endpoints t ON t.endpoint_id = e.endpoint_id
+name|state_desc|port
+----|----------|----
+Hadr_endpoint|STOPPED|5022
+
+=== FIX ===
+
+sql2> ALTER ENDPOINT Hadr_endpoint STATE = STARTED
+
+=== VERIFY ===
+
+sql1> <AG state query: scripts/tsql/ag-health.sql>
+replica_name|role|connected|db|sync_state|suspend_reason|send_kb|redo_kb
+------------|----|---------|--|----------|--------------|-------|-------
+sql1|PRIMARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|NULL|NULL
+sql2|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZED|NULL|0|0
+sql3|SECONDARY|CONNECTED|SalesDB|SYNCHRONIZING|NULL|0|0

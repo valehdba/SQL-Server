@@ -1,0 +1,45 @@
+
+sql1> IF DB_ID('LogDemo') IS NOT NULL DROP DATABASE LogDemo; CREATE DATABASE LogDemo
+
+sql1> ALTER DATABASE LogDemo SET RECOVERY FULL; ALTER DATABASE LogDemo MODIFY FILE (NAME = LogDemo_log, FILEGROWTH = 8MB); ALTER DATABASE LogDemo MODIFY FILE (NAME = LogDemo_log, MAXSIZE = 40MB)
+
+sql1> BACKUP DATABASE LogDemo TO DISK = '/var/opt/mssql/data/LogDemo.bak' WITH INIT
+
+sql1> CREATE TABLE LogDemo.dbo.t (id int IDENTITY, pad char(4000) NOT NULL DEFAULT 'x')
+
+=== PROBLEM ===
+
+sql1> SET XACT_ABORT ON; DECLARE @i int = 0; WHILE @i < 200 BEGIN INSERT INTO LogDemo.dbo.t (pad) SELECT TOP 500 'x' FROM sys.all_objects; SET @i += 1; END
+Msg 9002, Level 17, State 2, Server sql1, Line 1
+The transaction log for database 'LogDemo' is full due to 'LOG_BACKUP' and the holdup lsn is (44:312:1).
+
+=== DIAGNOSE ===
+
+sql1> SELECT name, recovery_model_desc, log_reuse_wait_desc FROM sys.databases WHERE name = 'LogDemo'
+name|recovery_model_desc|log_reuse_wait_desc
+----|-------------------|-------------------
+LogDemo|FULL|LOG_BACKUP
+
+sql1> SELECT name, size / 128 AS size_mb, CASE max_size WHEN -1 THEN -1 ELSE max_size / 128 END AS max_mb FROM sys.master_files WHERE database_id = DB_ID('LogDemo')
+name|size_mb|max_mb
+----|-------|------
+LogDemo|72|-1
+LogDemo_log|40|40
+
+=== FIX: take a log backup (never switch to SIMPLE in an AG database) ===
+
+sql1> BACKUP LOG LogDemo TO DISK = '/var/opt/mssql/data/LogDemo.trn' WITH INIT
+
+sql1> SELECT name, log_reuse_wait_desc FROM sys.databases WHERE name = 'LogDemo'
+name|log_reuse_wait_desc
+----|-------------------
+LogDemo|NOTHING
+
+=== VERIFY ===
+
+sql1> INSERT INTO LogDemo.dbo.t (pad) SELECT TOP 500 'x' FROM sys.all_objects; SELECT @@ROWCOUNT AS inserted
+inserted
+--------
+500
+
+sql1> DROP DATABASE LogDemo
