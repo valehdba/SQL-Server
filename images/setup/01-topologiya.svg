@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#52606d"/></marker></defs>
+<rect x="0" y="0" width="900" height="520" rx="10" fill="#ffffff" stroke="#d9e2ec" />
+<text x="24" y="34" font-size="18" fill="#1f2933" font-weight="700" text-anchor="start" xml:space="preserve">Lab topologiyası: 1 host, 3 virtual maşın</text>
+<rect x="20" y="55" width="860" height="445" rx="12" fill="none" stroke="#94a3b8" stroke-dasharray="8 5"/>
+<text x="36" y="78" font-size="13" fill="#52606d" font-weight="400" text-anchor="start" xml:space="preserve">Fiziki host (x86-64, VirtualBox) · host-only adapter: 192.168.56.1</text>
+<rect x="330" y="95" width="240" height="110" rx="8" fill="#f8fafc" stroke="#7c3aed" stroke-width="2"/>
+<rect x="330" y="95" width="240" height="30" rx="8" fill="#7c3aed" stroke="none" />
+<text x="450.0" y="115" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">DC01  .10</text>
+<text x="342" y="147" font-size="12.5" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">AD DS + DNS (corp.lab)</text>
+<text x="342" y="166" font-size="12.5" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">File Share Witness</text>
+<text x="342" y="185" font-size="12.5" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">3 GB RAM, 2 vCPU</text>
+<rect x="70" y="280" width="280" height="150" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+<rect x="70" y="280" width="280" height="30" rx="8" fill="#2563eb" stroke="none" />
+<text x="210.0" y="300" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">SQL1  .11</text>
+<text x="82" y="332" font-size="12.5" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">SQL Server (PRIMARY)</text>
+<text x="82" y="351" font-size="12.5" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">WSFC node</text>
+<text x="82" y="370" font-size="12.5" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">C: OS    D: SQL data/log</text>
+<text x="82" y="389" font-size="12.5" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">endpoint 5022, TDS 1433</text>
+<rect x="550" y="280" width="280" height="150" rx="8" fill="#f8fafc" stroke="#059669" stroke-width="2"/>
+<rect x="550" y="280" width="280" height="30" rx="8" fill="#059669" stroke="none" />
+<text x="690.0" y="300" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle" xml:space="preserve">SQL2  .12</text>
+<text x="562" y="332" font-size="12.5" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">SQL Server (SECONDARY)</text>
+<text x="562" y="351" font-size="12.5" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">WSFC node</text>
+<text x="562" y="370" font-size="12.5" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">C: OS    D: SQL data/log</text>
+<text x="562" y="389" font-size="12.5" fill="#1f2933" font-weight="400" text-anchor="start" xml:space="preserve">endpoint 5022, TDS 1433</text>
+<line x1="350" y1="345" x2="550" y2="345" stroke="#52606d" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="450" y="335" font-size="12" fill="#1f2933" font-weight="400" text-anchor="middle" xml:space="preserve">log axını (5022)</text>
+<line x1="360" y1="205" x2="250" y2="280" stroke="#52606d" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+<line x1="540" y1="205" x2="650" y2="280" stroke="#52606d" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="230" y="450" width="440" height="36" rx="6" fill="#fef3c7" stroke="#d97706" />
+<text x="450" y="473" font-size="13" fill="#1f2933" font-weight="700" text-anchor="middle" xml:space="preserve">Cluster IP: 192.168.56.20 · Listener AG1-LSN: 192.168.56.21</text>
+</svg>
