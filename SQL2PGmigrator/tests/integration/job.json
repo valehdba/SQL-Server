@@ -1,0 +1,6 @@
+{
+  "source": { "server": "sql2pg-it-mssql", "port": 1433, "database": "sql2pg_it", "user": "sa", "trustServerCertificate": true },
+  "target": { "host": "PGHOST", "database": "it", "user": "postgres" },
+  "options": { "outputDirectory": "/src/out" },
+  "tables": [ "*" ]
+}
