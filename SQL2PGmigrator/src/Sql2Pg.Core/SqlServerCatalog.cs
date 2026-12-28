@@ -5,6 +5,16 @@ namespace Sql2Pg.Core;
 /// <summary>Read only access to SQL Server catalog views. Nothing is ever changed on the source.</summary>
 public static class SqlServerCatalog
 {
+    public static async Task<(string Version, string Database, string Login)> TestConnectionAsync(
+        SourceSettings source, CancellationToken ct = default)
+    {
+        await using var cn = new SqlConnection(source.ToConnectionString());
+        await cn.OpenAsync(ct);
+        return (await QueryAsync(cn,
+            "SELECT CONVERT(nvarchar(128), SERVERPROPERTY('ProductVersion')), DB_NAME(), SUSER_SNAME()",
+            null, r => (r.GetString(0), r.GetString(1), r.GetString(2)), ct))[0];
+    }
+
     public static async Task<List<TableInfo>> ListTablesAsync(SourceSettings source, CancellationToken ct = default)
     {
         await using var cn = new SqlConnection(source.ToConnectionString());

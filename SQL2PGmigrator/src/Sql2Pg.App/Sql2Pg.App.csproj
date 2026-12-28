@@ -9,6 +9,9 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Assets/logo.png" LogicalName="logo.png" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Sql2Pg.Core/Sql2Pg.Core.csproj" />
   </ItemGroup>
 </Project>

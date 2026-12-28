@@ -14,6 +14,7 @@ public sealed class MigrationResult
     public List<TableResult> Tables { get; } = [];
     public List<string> Warnings { get; } = [];
     public bool Cancelled { get; set; }
+    public TimeSpan Duration { get; set; }
     public bool Success => !Cancelled && Tables.All(t => t.Success);
 }
 
