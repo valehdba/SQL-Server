@@ -5,10 +5,10 @@ Windows application that migrates selected SQL Server tables to PostgreSQL 14+.
 ## Quick start
 
 1. Copy `dist\SQL2PGmigrator.exe` to a Windows x64 machine. No .NET installation is needed.
-2. Enter the SQL Server host, port (empty means 1433) and database, then press **Connect & load tables**.
+2. Enter the SQL Server host, port (empty means 1433) and database (**Test source** checks the login), then press **Connect & load tables**.
 3. Enter the PostgreSQL connection and press **Test target**. The database must exist and be UTF8.
 4. Tick the tables and press **Preview SQL (dry run)**. Review `schema.sql` and `report.md`.
-5. Press **Migrate**, then read `report.md` for warnings and manual actions.
+5. Press **Migrate** (the elapsed time is shown next to the progress bar), then read `report.md` for warnings and manual actions.
 
 Every run writes to `Documents\SQL2PGmigrator\run_<timestamp>\`:
 

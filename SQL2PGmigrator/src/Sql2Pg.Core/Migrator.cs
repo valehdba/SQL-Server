@@ -19,6 +19,7 @@ public sealed class Migrator(SourceSettings source, TargetSettings target, Migra
         using var output = new RunOutput(options.OutputDirectory, progress);
         output.Report(Severity.Info, $"Source {source.DataSource}/{source.Database}, target {target.Host}:{target.Port}/{target.Database}" +
                                      (options.DryRun ? " (dry run)" : ""));
+        var watch = Stopwatch.StartNew();
         try
         {
             await ExecuteAsync(output, tables.Distinct().ToList(), ct);
@@ -36,8 +37,11 @@ public sealed class Migrator(SourceSettings source, TargetSettings target, Migra
         }
         finally
         {
+            output.Result.Duration = watch.Elapsed;
+            output.Report(Severity.Info, $"Total duration: {watch.Elapsed:hh\\:mm\\:ss\\.f}");
             output.WriteReport($"- Source: `{source.DataSource}` / `{source.Database}`\n- Target: `{target.Host}:{target.Port}` / `{target.Database}`\n" +
-                               $"- Mode: {options.ExistingTables}{(options.DryRun ? ", dry run" : "")}");
+                               $"- Mode: {options.ExistingTables}{(options.DryRun ? ", dry run" : "")}\n" +
+                               $"- Total duration: {watch.Elapsed:hh\\:mm\\:ss\\.f}");
         }
         return output.Result;
     }

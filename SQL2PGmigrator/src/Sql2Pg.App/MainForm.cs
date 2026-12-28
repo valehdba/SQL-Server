@@ -32,7 +32,11 @@ internal sealed class MainForm : Form
     };
     private readonly TextBox _log = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false };
     private readonly ProgressBar _progressBar = new() { Width = 260 };
+    private readonly Label _elapsed = new() { AutoSize = true, Margin = new Padding(8, 7, 3, 0) };
+    private readonly Stopwatch _stopwatch = new();
+    private readonly System.Windows.Forms.Timer _clock = new() { Interval = 500 };
     private readonly Button _load = Button("Connect && load tables"), _testTarget = Button("Test target"),
+        _testSource = Button("Test source"),
         _preview = Button("Preview SQL (dry run)"), _migrate = Button("Migrate"), _cancel = Button("Cancel"),
         _openOutput = Button("Open output folder");
     private readonly List<Control> _inputs = [];
@@ -45,7 +49,7 @@ internal sealed class MainForm : Form
     {
         Text = "SQL2PGmigrator - SQL Server to PostgreSQL";
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1100, 800);
+        ClientSize = new Size(1100, 850);
         MinimumSize = new Size(900, 650);
         StartPosition = FormStartPosition.CenterScreen;
 
@@ -54,7 +58,7 @@ internal sealed class MainForm : Form
         connections.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         connections.Controls.Add(Group("Source: SQL Server",
             ("Server", _server), ("Port", _sourcePort), ("Database", _sourceDb), ("", _windowsAuth), ("User", _sourceUser),
-            ("Password", _sourcePassword), ("", Flow(_encrypt, _trustCertificate)), ("", _load)), 0, 0);
+            ("Password", _sourcePassword), ("", Flow(_encrypt, _trustCertificate)), ("", Flow(_testSource, _load))), 0, 0);
         connections.Controls.Add(Group("Target: PostgreSQL",
             ("Host", _host), ("Port", _port), ("Database", _targetDb), ("User", _targetUser),
             ("Password", _targetPassword), ("SSL mode", _sslMode), ("", _testTarget)), 1, 0);
@@ -83,18 +87,21 @@ internal sealed class MainForm : Form
         split.Panel1.Controls.Add(tableTools);
         split.Panel2.Controls.Add(_log);
 
-        var actions = Flow(_preview, _migrate, _cancel, _openOutput, _progressBar);
+        var actions = Flow(_preview, _migrate, _cancel, _openOutput, _progressBar, _elapsed);
         actions.Dock = DockStyle.Bottom;
 
         Controls.Add(split);
         Controls.Add(options);
         Controls.Add(connections);
         Controls.Add(actions);
+        Controls.Add(Footer()); // Added last so that it docks at the very bottom.
 
         _inputs.AddRange([connections, options, tableTools, _preview, _migrate]);
         _cancel.Enabled = _openOutput.Enabled = false;
+        _clock.Tick += (_, _) => ShowElapsed();
         _windowsAuth.CheckedChanged += (_, _) => _sourceUser.Enabled = _sourcePassword.Enabled = !_windowsAuth.Checked;
         _load.Click += async (_, _) => await GuardAsync(LoadTablesAsync);
+        _testSource.Click += async (_, _) => await GuardAsync(TestSourceAsync);
         _testTarget.Click += async (_, _) => await GuardAsync(TestTargetAsync);
         _preview.Click += async (_, _) => await GuardAsync(ct => MigrateAsync(true, ct));
         _migrate.Click += async (_, _) => await GuardAsync(ct => MigrateAsync(false, ct));
@@ -109,12 +116,36 @@ internal sealed class MainForm : Form
         };
     }
 
-    private SourceSettings Source() => new()
+    private static TableLayoutPanel Footer()
+    {
+        var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, ColumnCount = 2, BackColor = Color.White };
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+        using var stream = typeof(MainForm).Assembly.GetManifestResourceStream("logo.png")!;
+        var logo = new PictureBox
+        {
+            // Copied so that the image does not depend on the stream after it is closed.
+            Image = new Bitmap(stream), SizeMode = PictureBoxSizeMode.Zoom, Size = new Size(147, 44),
+            Cursor = Cursors.Hand, AccessibleName = "postgresql.az"
+        };
+        logo.Click += (_, _) => Process.Start(new ProcessStartInfo("https://postgresql.az") { UseShellExecute = true });
+
+        var copyright = new Label
+        {
+            Text = "\u00A9 2026 valeh.agayev@gmail.com  |  postgresql.az", AutoSize = true, Anchor = AnchorStyles.Right
+        };
+        footer.Controls.Add(logo, 0, 0);
+        footer.Controls.Add(copyright, 1, 0);
+        return footer;
+    }
+
+    private SourceSettings Source(bool requireDatabase = true) => new()
     {
         Server = Required(_server, "SQL Server name"),
         Port = _sourcePort.Text.Trim() is not { Length: > 0 } port ? null
             : int.TryParse(port, out var number) ? number : throw new InvalidOperationException("The SQL Server port must be a number."),
-        Database = Required(_sourceDb, "source database"),
+        Database = requireDatabase ? Required(_sourceDb, "source database") : _sourceDb.Text.Trim(),
         IntegratedSecurity = _windowsAuth.Checked,
         User = _sourceUser.Text.Trim(),
         Password = _sourcePassword.Text,
@@ -165,11 +196,23 @@ internal sealed class MainForm : Form
         Log($"{tables.Count} tables found in {source.Database}.");
     }
 
+    /// <summary>The database may be left empty to check only the server and the login.</summary>
+    private async Task TestSourceAsync(CancellationToken ct)
+    {
+        var source = Source(requireDatabase: false);
+        var info = await Task.Run(() => SqlServerCatalog.TestConnectionAsync(source, ct), ct);
+        var message = $"Source connection OK.\n\nSQL Server {info.Version}\nDatabase: {info.Database}\nLogin: {info.Login}";
+        Log(message.Replace("\n\n", " ").Replace("\n", ", "));
+        MessageBox.Show(this, message, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
     private async Task TestTargetAsync(CancellationToken ct)
     {
         await using var cn = new Npgsql.NpgsqlConnection(Target().ToConnectionString());
         await cn.OpenAsync(ct);
-        Log($"Target connection OK, PostgreSQL {cn.PostgreSqlVersion}.");
+        var message = $"Target connection OK, PostgreSQL {cn.PostgreSqlVersion}.";
+        Log(message);
+        MessageBox.Show(this, message, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private async Task MigrateAsync(bool dryRun, CancellationToken ct)
@@ -202,7 +245,21 @@ internal sealed class MainForm : Form
         });
 
         var migrator = new Migrator(source, target, options, progress);
-        var result = await Task.Run(() => migrator.RunAsync(rows.Keys.ToList(), ct), CancellationToken.None);
+        _stopwatch.Restart();
+        ShowElapsed();
+        _clock.Start();
+        MigrationResult result;
+        try
+        {
+            result = await Task.Run(() => migrator.RunAsync(rows.Keys.ToList(), ct), CancellationToken.None);
+        }
+        finally
+        {
+            // The final time stays visible until the next run.
+            _stopwatch.Stop();
+            _clock.Stop();
+            ShowElapsed();
+        }
         _lastOutput = result.Directory;
         _openOutput.Enabled = true;
         Log($"Report, scripts and log: {result.Directory}");
@@ -211,6 +268,7 @@ internal sealed class MainForm : Form
         var summary = result.Cancelled ? "Migration was cancelled."
             : dryRun ? "Dry run finished. Review schema.sql and report.md."
             : $"{result.Tables.Count - failed} table(s) migrated, {failed} failed, {result.Warnings.Count} warning(s). See report.md.";
+        summary += $"\n\nDuration: {result.Duration:hh\\:mm\\:ss}";
         MessageBox.Show(this, summary, Text, MessageBoxButtons.OK,
             result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
     }
@@ -275,6 +333,8 @@ internal sealed class MainForm : Form
             _cancel.Enabled = false;
         }
     }
+
+    private void ShowElapsed() => _elapsed.Text = $"Elapsed: {_stopwatch.Elapsed:hh\\:mm\\:ss}";
 
     private void Log(string message) => _log.AppendText($"{DateTime.Now:HH:mm:ss} {message}{Environment.NewLine}");
 
